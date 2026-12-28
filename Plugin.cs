@@ -2,24 +2,28 @@ using System.Collections.Generic;
 using System.Linq;
 using BepInEx;
 using System.Reflection;
+using BepInEx.Unity.IL2CPP;
+using EFT;
 using EFT.InventoryLogic;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Il2Cpp;
+using SPTushonka.Reflection.Patching;
 
 [assembly: AssemblyProduct("Nested Quick Move")]
 [assembly: AssemblyTitle("Nested Quick Move")]
 [assembly: AssemblyDescription("Quick move (CTRL+CLICK) searches nested containers for stacks and free slots")]
 [assembly: AssemblyCopyright("SLPF")]
-[assembly: AssemblyVersion("1.1.0")]
-[assembly: AssemblyFileVersion("1.1.0")]
-[assembly: AssemblyInformationalVersion("1.1.0")]
+[assembly: AssemblyVersion("1.2.0")]
+[assembly: AssemblyFileVersion("1.2.0")]
+[assembly: AssemblyInformationalVersion("1.2.0")]
 
 namespace NestedQuickMove;
 
-[BepInPlugin("com.slpf.nestedquickmove", "NestedQuickMove", "1.1.0")]
-public class Plugin : BaseUnityPlugin
+[BepInPlugin("com.slpf.nestedquickmove", "NestedQuickMove", "1.2.0")]
+[BepInDependency("com.sptushonka.core")]
+public class Plugin : BasePlugin
 {
-    private void Awake()
+    public override void Load()
     {
         new QuickFindPlacePatch().Enable();
     }
@@ -27,8 +31,8 @@ public class Plugin : BaseUnityPlugin
 
 public class QuickFindPlacePatch : ModulePatch
 {
-    private const string StashParentId = "566abbb64bdc2d144c8b457d";
-    private const string MagazineParentId = "5448bc234bdc2d3c308b4569";
+    private static readonly MongoID StashParentId = new("566abbb64bdc2d144c8b457d");
+    private static readonly MongoID MagazineParentId = new("5448bc234bdc2d3c308b4569");
 
     protected override MethodBase GetTargetMethod()
     {
@@ -38,7 +42,7 @@ public class QuickFindPlacePatch : ModulePatch
     [PatchPrefix]
     [HarmonyPriority(Priority.Low)]
     [HarmonyAfter("xyz.drakia.quickmovetocontainer")]
-    public static void Prefix(Item item, ref IEnumerable<CompoundItem> targets)
+    public static void Prefix(Item item, ref Il2CppSystem.Collections.Generic.IEnumerable<CompoundItem> targets)
     {
         if (item == null || targets == null) return;
 
@@ -50,11 +54,11 @@ public class QuickFindPlacePatch : ModulePatch
 
         foreach (var topContainer in targetList)
         {
-            if (topContainer.Template.ParentId == StashParentId) continue;
+            if (topContainer.Template.ParentId.ToMongoId()?.Equals(StashParentId) == true) continue;
 
             foreach (var nested in topContainer.GetNotMergedItems())
             {
-                if (nested.Template.ParentId == MagazineParentId) continue;
+                if (nested.Template.ParentId.ToMongoId()?.Equals(MagazineParentId) == true) continue;
                 if (nested is CompoundItem sub && sub != topContainer && !allContainers.Contains(sub))
                 {
                     allContainers.Add(sub);
@@ -64,7 +68,7 @@ public class QuickFindPlacePatch : ModulePatch
 
         if (allContainers.Count > targetList.Count)
         {
-            targets = allContainers;
+            targets = allContainers.ToIl2CppList();
         }
     }
 }
