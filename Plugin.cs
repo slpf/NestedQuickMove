@@ -47,7 +47,7 @@ public class QuickFindPlacePatch : ModulePatch
 
     [PatchPrefix]
     [HarmonyPriority(Priority.Low)]
-    [HarmonyAfter("QuickFindPatch")]
+    [HarmonyAfter("QuickFindPatch", "AdjustQuickFindFlagsPatch")]
     public static void Prefix(Item item, ItemManipulator.EMoveItemOrder order, ref Il2CppSystem.Collections.Generic.IEnumerable<CompoundItem> targets)
     {
         if (item == null || targets == null) return;
