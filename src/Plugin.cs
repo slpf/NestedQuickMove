@@ -7,20 +7,21 @@ using BepInEx.Unity.IL2CPP;
 using EFT;
 using EFT.InventoryLogic;
 using HarmonyLib;
+using NestedQuickMove;
 using SPTushonka.Reflection.Il2Cpp;
 using SPTushonka.Reflection.Patching;
 
-[assembly: AssemblyProduct("Nested Quick Move")]
-[assembly: AssemblyTitle("Nested Quick Move")]
-[assembly: AssemblyDescription("Quick move (CTRL+CLICK) searches nested containers for stacks and free slots")]
-[assembly: AssemblyCopyright("SLPF")]
-[assembly: AssemblyVersion("1.2.0")]
-[assembly: AssemblyFileVersion("1.2.0")]
-[assembly: AssemblyInformationalVersion("1.2.0")]
+[assembly: AssemblyProduct(ModInfo.Name)]
+[assembly: AssemblyTitle(ModInfo.Name)]
+[assembly: AssemblyDescription(ModInfo.Description)]
+[assembly: AssemblyCopyright(ModInfo.Copyright)]
+[assembly: AssemblyVersion(ModInfo.Version)]
+[assembly: AssemblyFileVersion(ModInfo.Version)]
+[assembly: AssemblyInformationalVersion(ModInfo.Version)]
 
 namespace NestedQuickMove;
 
-[BepInPlugin("com.slpf.nestedquickmove", "NestedQuickMove", "1.2.0")]
+[BepInPlugin(ModInfo.Guid, ModInfo.ClientName, ModInfo.Version)]
 [BepInDependency("com.sptushonka.core")]
 public class Plugin : BasePlugin
 {
